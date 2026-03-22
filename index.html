@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparative Result from Other Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #e8e0d5;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: 0.02em;
+    color: #111;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .browser-frame {
+    background: #1a1a1a;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 1100px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  }
+
+  .browser-bar {
+    background: #2e2e2e;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #3a3a3a;
+  }
+
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.red    { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green  { background: #28c840; }
+
+  .url-bar {
+    flex: 1;
+    background: #1a1a1a;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #aaa;
+    font-family: monospace;
+  }
+
+  .tab-bar {
+    background: #252525;
+    padding: 6px 16px 0;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    background: #383838;
+    color: #bbb;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px 6px 0 0;
+    white-space: nowrap;
+  }
+  .tab.active { background: #1a1a1a; color: #fff; }
+
+  .browser-content {
+    background: #111;
+    padding: 28px 24px 36px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .filter-btn {
+    padding: 7px 20px;
+    border-radius: 6px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .filter-btn.active       { background: #4a90d9; color: #fff; }
+  .filter-btn:not(.active) { background: #2a2a2a; color: #ccc; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid transparent;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+
+  .card.border-yellow { border-color: #f5c542; }
+  .card.border-red    { border-color: #e05555; }
+  .card.border-green  { border-color: #27ae60; }
+
+  .score-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 3;
+    color: #fff;
+  }
+  .badge-yellow { background: #d4a017; }
+  .badge-red    { background: #c0392b; }
+  .badge-green  { background: #1e8449; }
+
+  .img-wrap {
+    position: relative;
+    width: 100%;
+    height: 170px;
+    background: #2a2a2a;
+    display: block;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s;
+  }
+  .img-wrap:hover img { transform: scale(1.05); }
+
+  .img-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.25s;
+    z-index: 2;
+  }
+  .img-wrap:hover .img-overlay { background: rgba(0,0,0,0.55); }
+
+  .overlay-label {
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s, transform 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.03em;
+  }
+  .img-wrap:hover .overlay-label { opacity: 1; transform: translateY(0); }
+
+  .card-skylum   .overlay-label { background: rgba(36, 113, 163, 0.9); }
+  .card-clipdrop .overlay-label { background: rgba(142, 68, 173, 0.9); }
+  .card-own      .overlay-label { background: rgba(30, 132, 73,  0.9); }
+
+  .tool-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    z-index: 3;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: #fff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .badge-skylum   { background: #2471a3; }
+  .badge-clipdrop { background: #8e44ad; }
+  .badge-own      { background: #1e8449; }
+
+  .card-body { padding: 14px 16px 16px; }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 2px;
+  }
+
+  .card-meta {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 11px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 5px;
+    color: #333;
+  }
+  .stat-val { font-weight: 700; }
+  .sg  { color: #27ae60; }
+  .so  { color: #e67e22; }
+  .sr  { color: #c0392b; }
+
+  .issues-box {
+    margin-top: 10px;
+    background: #fffbe6;
+    border: 1px solid #f0d060;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    color: #7a6000;
+    line-height: 1.5;
+  }
+  .issues-box strong { color: #555; }
+
+  .fix-section { margin-top: 11px; }
+  .fix-label   { font-size: 12px; font-weight: 700; color: #333; margin-bottom: 4px; }
+
+  .fix-link {
+    font-size: 12px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .fix-link:hover { opacity: 0.75; text-decoration: underline; }
+  .lk-blue   { color: #2471a3; }
+  .lk-purple { color: #8e44ad; }
+  .lk-green  { color: #1e8449; }
+
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Comparative Result from Other Tools</h1>
+
+<div class="browser-frame">
+  <div class="browser-bar">
+    <div class="dots">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+    </div>
+    <div class="url-bar">changeimageto.com/image-quality-checker.html</div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab">▶ YouTube</div>
+    <div class="tab">⬆ Upgrade</div>
+    <div class="tab">✉ Inbox (809)</div>
+    <div class="tab active">🔍 Online Python Com...</div>
+    <div class="tab">G Google</div>
+    <div class="tab">P Publicis Sapient</div>
+  </div>
+
+  <div class="browser-content">
+
+    <div class="filter-tabs">
+      <button class="filter-btn active">All Images</button>
+      <button class="filter-btn">Good Quality</button>
+      <button class="filter-btn">Fair Quality</button>
+      <button class="filter-btn">Needs Improvement</button>
+    </div>
+
+    <div class="cards">
+
+      <!-- ══════════════════════════════
+           CARD 1 — Skylum Enhanced
+           Image: swap src with your Skylum-enhanced image
+      ══════════════════════════════ -->
+      <div class="card border-yellow card-skylum">
+        <span class="score-badge badge-yellow">60/100</span>
+
+        <a class="img-wrap" href="https://edit.skylum.com/" target="_blank" rel="noopener">
+          <!-- ↓ Replace this src with your actual Skylum-enhanced image -->
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop&q=50" alt="Skylum enhanced">
+          <div class="img-overlay">
+            <span class="overlay-label">🔗 Open Skylum Editor</span>
+          </div>
+          <span class="tool-badge badge-skylum">Skylum</span>
+        </a>
+
+        <div class="card-body">
+          <div class="card-title">low00690 (1).png</div>
+          <div class="card-meta">600×400 • 0.44MB</div>
+          <div class="stat-row"><span>Blur:</span>      <span class="stat-val sg">100%</span></div>
+          <div class="stat-row"><span>Noise:</span>     <span class="stat-val so">14%</span></div>
+          <div class="stat-row"><span>Resolution:</span><span class="stat-val sg">80%</span></div>
+          <div class="stat-row"><span>Exposure:</span>  <span class="stat-val so">61%</span></div>
+          <div class="issues-box">
+            <strong>Issues:</strong> noise, underexposed, compression_artifacts
+          </div>
+          <div class="fix-section">
+            <div class="fix-label">Enhance Image:</div>
+            <a class="fix-link lk-blue" href="https://edit.skylum.com/" target="_blank" rel="noopener">
+              ↗ edit.skylum.com
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════
+           CARD 2 — Clipdrop Enhanced
+           Image: swap src with your Clipdrop-enhanced image
+      ══════════════════════════════ -->
+      <div class="card border-red card-clipdrop">
+        <span class="score-badge badge-red">56.6/100</span>
+
+        <a class="img-wrap" href="https://clipdrop.co/relight" target="_blank" rel="noopener">
+          <!-- ↓ Replace this src with your actual Clipdrop-enhanced image -->
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop&q=45&sat=-30" alt="Clipdrop enhanced">
+          <div class="img-overlay">
+            <span class="overlay-label">🔗 Open Clipdrop Relight</span>
+          </div>
+          <span class="tool-badge badge-clipdrop">Clipdrop</span>
+        </a>
+
+        <div class="card-body">
+          <div class="card-title">low00690-clipdrop.png</div>
+          <div class="card-meta">600×400 • 0.60MB</div>
+          <div class="stat-row"><span>Blur:</span>      <span class="stat-val sg">100%</span></div>
+          <div class="stat-row"><span>Noise:</span>     <span class="stat-val so">15%</span></div>
+          <div class="stat-row"><span>Resolution:</span><span class="stat-val sg">80%</span></div>
+          <div class="stat-row"><span>Exposure:</span>  <span class="stat-val sr">36%</span></div>
+          <div class="issues-box">
+            <strong>Issues:</strong> noise, underexposed, compression_artifacts
+          </div>
+          <div class="fix-section">
+            <div class="fix-label">Enhance Image:</div>
+            <a class="fix-link lk-purple" href="https://clipdrop.co/relight" target="_blank" rel="noopener">
+              ↗ clipdrop.co/relight
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════
+           CARD 3 — YOUR OWN TOOL
+           TODO: Replace href="#" with your tool's URL
+           TODO: Replace img src with your enhanced image
+      ══════════════════════════════ -->
+      <div class="card border-green card-own">
+        <span class="score-badge badge-green">66/100</span>
+
+        <a class="img-wrap" href="https://www.changeimageto.com/image-quality-checker.html" target="_blank" rel="noopener">
+          <!-- ↓ Replace this src with your actual enhanced image -->
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop&q=90" alt="Our tool enhanced">
+          <div class="img-overlay">
+            <span class="overlay-label">🔗 View Our Checker</span>
+          </div>
+          <span class="tool-badge badge-own">Our Tool</span>
+        </a>
+
+        <div class="card-body">
+          <div class="card-title">enhanced.png</div>
+          <div class="card-meta">600×400 • 0.36MB</div>
+          <div class="stat-row"><span>Blur:</span>      <span class="stat-val sg">100%</span></div>
+          <div class="stat-row"><span>Noise:</span>     <span class="stat-val so">39%</span></div>
+          <div class="stat-row"><span>Resolution:</span><span class="stat-val sg">80%</span></div>
+          <div class="stat-row"><span>Exposure:</span>  <span class="stat-val sg">75%</span></div>
+          <div class="issues-box">
+            <strong>Issues:</strong> noise, compression_artifacts
+          </div>
+          <div class="fix-section">
+            <div class="fix-label">Quality Checker:</div>
+            <a class="fix-link lk-green" href="https://www.changeimageto.com/image-quality-checker.html" target="_blank" rel="noopener">
+              ↗ Our Enhancement Tool
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /cards -->
+  </div><!-- /browser-content -->
+</div><!-- /browser-frame -->
+
+</body>
+</html>
